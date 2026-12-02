@@ -152,3 +152,23 @@ HTTP 200
 [Asserts]
 jsonpath "$.ocs.data" isEmpty
 ```
+
+## Tests
+
+The app is expected to be located in the `apps` directory of a Nextcloud server checkout.
+
+```sh
+composer install
+
+# Unit tests
+composer run test:unit
+
+# Integration tests: talk HTTP to a running instance with this app enabled
+php -S localhost:8080 # from the server root
+composer run test:integration
+```
+
+The integration tests create and delete their own users and reset the admin settings of the app.
+They can be configured with the environment variables `NEXTCLOUD_URL` (default `http://localhost:8080`),
+`NEXTCLOUD_ADMIN_USER` and `NEXTCLOUD_ADMIN_PASSWORD` (default `admin` / `admin`), and `NEXTCLOUD_SERVER_ROOT`
+(default: the server checkout containing the app, used to load Guzzle from its `3rdparty` libraries).
