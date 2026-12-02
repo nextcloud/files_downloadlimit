@@ -32,7 +32,7 @@ class BeforeTemplateRenderedListener implements IEventListener {
 		}
 
 		try {
-			$shareLimit = $this->limitMapper->get($event->getShare()->getToken());
+			$shareLimit = $this->limitMapper->get($event->getShare()->getFullId());
 		} catch (\Throwable $e) {
 			// No limits are set, ignoring...
 			return;

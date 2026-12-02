@@ -47,13 +47,13 @@ class LimitService {
 			return;
 		}
 
-		// A custom token can be reused from a deleted share whose limit is still stored
+		// A limit can be left behind by a deleted share whose id is reused
 		$insert = false;
 		try {
-			$shareLimit = $this->mapper->get($token);
+			$shareLimit = $this->mapper->get($share->getFullId());
 		} catch (DoesNotExistException) {
 			$shareLimit = new Limit();
-			$shareLimit->setId($token);
+			$shareLimit->setId($share->getFullId());
 			$insert = true;
 		}
 
@@ -73,13 +73,8 @@ class LimitService {
 	 *                                      It is a HintException, so it refuses the read from a read hook, and DAV answers 503 as for a deleted share.
 	 */
 	public function countDownload(IShare $share): void {
-		$token = $share->getToken();
-		if ($token === null) {
-			return;
-		}
-
 		try {
-			$this->mapper->get($token);
+			$this->mapper->get($share->getFullId());
 		} catch (DoesNotExistException) {
 			// The download that uses up the limit deletes the share before the limit
 			try {
@@ -90,12 +85,12 @@ class LimitService {
 			return;
 		}
 
-		if (!$this->mapper->countDownload($token)) {
+		if (!$this->mapper->countDownload($share->getFullId())) {
 			throw new StorageNotAvailableException('The download limit of the share is used up');
 		}
 
 		try {
-			$shareLimit = $this->mapper->get($token);
+			$shareLimit = $this->mapper->get($share->getFullId());
 			$limit = $shareLimit->getLimit();
 			if ($shareLimit->getDownloads() < $limit) {
 				return;

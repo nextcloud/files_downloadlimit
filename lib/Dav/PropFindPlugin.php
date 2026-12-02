@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace OCA\Files_DownloadLimit\Dav;
 
 use OCA\DAV\Connector\Sabre\File as SabreFile;
-use OCA\Files_DownloadLimit\Db\Limit;
 use OCA\Files_DownloadLimit\Db\LimitMapper;
 use OCA\Files_DownloadLimit\LimitList;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -66,15 +65,17 @@ class PropFindPlugin extends ServerPlugin {
 					],
 				);
 
-				/** @var Limit[] $limits */
-				$limits = array_values(array_filter(array_map(function (IShare $share) {
+				$limits = [];
+				foreach ($externalShares as $share) {
 					try {
-						return $this->limitMapper->get($share->getToken());
+						$limits[] = [
+							'token' => $share->getToken(),
+							'limit' => $this->limitMapper->get($share->getFullId()),
+						];
 					} catch (DoesNotExistException $e) {
 						// Allow as no limit has been set
-						return null;
 					}
-				}, $externalShares)));
+				}
 
 				return new LimitList($limits);
 			},
