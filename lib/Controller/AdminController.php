@@ -31,6 +31,14 @@ class AdminController extends OCSController {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
+	/**
+	 * Set the default download limit for new link shares
+	 *
+	 * Without the declared range the server only accepts values up to 500 for parameters named "limit".
+	 *
+	 * @param int<1,9007199254740991> $limit The default download limit
+	 * @throws OCSBadRequestException The limit is less than 1
+	 */
 	#[ApiRoute(verb: 'PUT', url: '/api/v{version}/limit', requirements: ['version' => 1])]
 	public function setDefaultLimit(int $limit): DataResponse {
 		if ($limit < 1) {
