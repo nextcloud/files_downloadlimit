@@ -12,6 +12,8 @@ namespace OCA\Files_DownloadLimit\Tests\Integration;
 use DOMDocument;
 use DOMXPath;
 use GuzzleHttp\Client;
+use GuzzleHttp\Cookie\CookieJar;
+use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\RequestOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
@@ -94,11 +96,28 @@ abstract class IntegrationTestCase extends TestCase {
 	 * @param array<string, mixed> $options Guzzle request options
 	 */
 	protected function request(string $method, string $path, ?string $user = null, array $options = []): ResponseInterface {
+		return self::client()->request($method, $path, $this->withAuth($user, $options));
+	}
+
+	/**
+	 * Send a request without waiting for the response, authenticated as the given user or anonymously if null
+	 *
+	 * @param array<string, mixed> $options Guzzle request options
+	 */
+	protected function requestAsync(string $method, string $path, ?string $user = null, array $options = []): PromiseInterface {
+		return self::client()->requestAsync($method, $path, $this->withAuth($user, $options));
+	}
+
+	/**
+	 * @param array<string, mixed> $options
+	 * @return array<string, mixed>
+	 */
+	private function withAuth(?string $user, array $options): array {
 		if ($user !== null) {
 			$this->assertArrayHasKey($user, $this->passwords, 'Unknown user ' . $user);
 			$options[RequestOptions::AUTH] = [$user, $this->passwords[$user]];
 		}
-		return self::client()->request($method, $path, $options);
+		return $options;
 	}
 
 	/**
@@ -261,8 +280,30 @@ abstract class IntegrationTestCase extends TestCase {
 	 *
 	 * @param array<string, string> $headers
 	 */
-	protected function downloadPublicShare(string $token, array $headers = []): ResponseInterface {
-		return $this->request('GET', $this->publicDavUrl($token), null, [RequestOptions::HEADERS => $headers]);
+	protected function downloadPublicShare(string $token, array $headers = [], ?CookieJar $cookies = null): ResponseInterface {
+		return $this->request('GET', $this->publicDavUrl($token), null, [
+			RequestOptions::HEADERS => $headers,
+			RequestOptions::COOKIES => $cookies ?? false,
+		]);
+	}
+
+	protected function isDownloadOf(ResponseInterface $response, string $content): bool {
+		return in_array($response->getStatusCode(), [200, 206], true) && (string)$response->getBody() === $content;
+	}
+
+	/**
+	 * Skip the test unless the instance has a memory cache, which some behavior depends on
+	 */
+	protected function requireMemoryCache(): void {
+		$occ = (getenv('NEXTCLOUD_SERVER_ROOT') ?: dirname(__DIR__, 4)) . '/occ';
+		foreach (['memcache.local', 'memcache.distributed'] as $key) {
+			$output = [];
+			exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($occ) . ' config:system:get ' . $key, $output, $code);
+			if ($code === 0 && trim(implode('', $output)) !== '') {
+				return;
+			}
+		}
+		$this->markTestSkipped('Needs memcache.local or memcache.distributed to be configured');
 	}
 
 	/**
