@@ -17,7 +17,9 @@ use OCA\Files_DownloadLimit\Tests\Unit\AuditLog\AuditLogHelper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Files\StorageNotAvailableException;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
+use OCP\Share\Exceptions\ShareNotFound;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -62,6 +64,7 @@ class LimitServiceTest extends TestCase {
 	private function createShare(?string $token = 'token'): IShare {
 		$share = $this->createStub(IShare::class);
 		$share->method('getId')->willReturn('42');
+		$share->method('getFullId')->willReturn('ocinternal:42');
 		$share->method('getToken')->willReturn($token);
 		$share->method('getSharedBy')->willReturn('alice');
 		return $share;
@@ -78,11 +81,11 @@ class LimitServiceTest extends TestCase {
 	public function testCountDownloadReachesLimit(): void {
 		$this->logger->expects($this->never())->method('error');
 		$share = $this->createShare();
-		$shareLimit = $this->createLimit(3, 2);
-		$this->mapper->expects($this->once())->method('get')->with('token')->willReturn($shareLimit);
+		$shareLimit = $this->createLimit(3, 3);
+		$this->mapper->expects($this->exactly(2))->method('get')->with('token')->willReturnOnConsecutiveCalls($this->createLimit(3, 2), $shareLimit);
+		$this->mapper->expects($this->once())->method('countDownload')->with('token')->willReturn(true);
 		$this->manager->expects($this->once())->method('deleteShare')->with($share);
 		$this->mapper->expects($this->once())->method('delete')->with($shareLimit)->willReturnArgument(0);
-		$this->mapper->expects($this->never())->method('update');
 
 		$this->service->countDownload($share);
 
@@ -100,24 +103,63 @@ class LimitServiceTest extends TestCase {
 
 	public function testCountDownloadBelowLimit(): void {
 		$this->logger->expects($this->never())->method('error');
-		$shareLimit = $this->createLimit(3, 1);
-		$this->mapper->expects($this->once())->method('get')->with('token')->willReturn($shareLimit);
+		$this->mapper->expects($this->exactly(2))->method('get')->with('token')->willReturnOnConsecutiveCalls($this->createLimit(3, 1), $this->createLimit(3, 2));
+		$this->mapper->expects($this->once())->method('countDownload')->with('token')->willReturn(true);
 		$this->manager->expects($this->never())->method('deleteShare');
-		$this->mapper->expects($this->once())->method('update')->with($shareLimit)->willReturnArgument(0);
+		$this->mapper->expects($this->never())->method('delete');
 
 		$this->service->countDownload($this->createShare());
 
-		$this->assertSame(2, $shareLimit->getDownloads());
 		$this->assertSame([], $this->dispatched);
+	}
+
+	public function testCountDownloadUsedUpByParallelDownload(): void {
+		$this->logger->expects($this->never())->method('error');
+		$this->mapper->expects($this->once())->method('get')->with('token')->willReturn($this->createLimit(1, 0));
+		$this->mapper->expects($this->once())->method('countDownload')->with('token')->willReturn(false);
+		$this->manager->expects($this->never())->method('deleteShare');
+		$this->mapper->expects($this->never())->method('delete');
+
+		$this->expectException(StorageNotAvailableException::class);
+		$this->service->countDownload($this->createShare());
+	}
+
+	public function testCountDownloadLimitDeletedByParallelDownload(): void {
+		$this->logger->expects($this->never())->method('error');
+		$this->mapper->expects($this->exactly(2))->method('get')->with('token')->willReturnOnConsecutiveCalls(
+			$this->createLimit(2, 0),
+			$this->throwException(new DoesNotExistException('')),
+		);
+		$this->mapper->expects($this->once())->method('countDownload')->with('token')->willReturn(true);
+		$this->manager->expects($this->never())->method('deleteShare');
+
+		$this->service->countDownload($this->createShare());
+
+		$this->assertSame([], $this->dispatched);
+	}
+
+	public function testCountDownloadShareDeletedByParallelDownload(): void {
+		$this->logger->expects($this->never())->method('error');
+		$this->mapper->expects($this->once())->method('get')->with('token')->willThrowException(new DoesNotExistException(''));
+		$this->manager->expects($this->once())
+			->method('getShareById')
+			->with('ocinternal:42', null, false)
+			->willThrowException(new ShareNotFound());
+		$this->mapper->expects($this->never())->method('countDownload');
+
+		$this->expectException(StorageNotAvailableException::class);
+		$this->service->countDownload($this->createShare());
 	}
 
 	public function testCountDownloadWithoutLimit(): void {
 		$this->logger->expects($this->never())->method('error');
+		$share = $this->createShare();
 		$this->mapper->expects($this->once())->method('get')->with('token')->willThrowException(new DoesNotExistException(''));
+		$this->manager->expects($this->once())->method('getShareById')->with('ocinternal:42', null, false)->willReturn($share);
 		$this->manager->expects($this->never())->method('deleteShare');
-		$this->mapper->expects($this->never())->method('update');
+		$this->mapper->expects($this->never())->method('countDownload');
 
-		$this->service->countDownload($this->createShare());
+		$this->service->countDownload($share);
 
 		$this->assertSame([], $this->dispatched);
 	}
@@ -133,7 +175,8 @@ class LimitServiceTest extends TestCase {
 	}
 
 	public function testCountDownloadDeleteShareFails(): void {
-		$this->mapper->expects($this->once())->method('get')->with('token')->willReturn($this->createLimit(1, 0));
+		$this->mapper->expects($this->exactly(2))->method('get')->with('token')->willReturnOnConsecutiveCalls($this->createLimit(1, 0), $this->createLimit(1, 1));
+		$this->mapper->expects($this->once())->method('countDownload')->with('token')->willReturn(true);
 		$this->manager->expects($this->once())
 			->method('deleteShare')
 			->willThrowException(new \RuntimeException('failed'));

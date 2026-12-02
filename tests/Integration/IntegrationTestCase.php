@@ -13,6 +13,7 @@ use DOMDocument;
 use DOMXPath;
 use GuzzleHttp\Client;
 use GuzzleHttp\Cookie\CookieJar;
+use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\RequestOptions;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
@@ -95,11 +96,28 @@ abstract class IntegrationTestCase extends TestCase {
 	 * @param array<string, mixed> $options Guzzle request options
 	 */
 	protected function request(string $method, string $path, ?string $user = null, array $options = []): ResponseInterface {
+		return self::client()->request($method, $path, $this->withAuth($user, $options));
+	}
+
+	/**
+	 * Send a request without waiting for the response, authenticated as the given user or anonymously if null
+	 *
+	 * @param array<string, mixed> $options Guzzle request options
+	 */
+	protected function requestAsync(string $method, string $path, ?string $user = null, array $options = []): PromiseInterface {
+		return self::client()->requestAsync($method, $path, $this->withAuth($user, $options));
+	}
+
+	/**
+	 * @param array<string, mixed> $options
+	 * @return array<string, mixed>
+	 */
+	private function withAuth(?string $user, array $options): array {
 		if ($user !== null) {
 			$this->assertArrayHasKey($user, $this->passwords, 'Unknown user ' . $user);
 			$options[RequestOptions::AUTH] = [$user, $this->passwords[$user]];
 		}
-		return self::client()->request($method, $path, $options);
+		return $options;
 	}
 
 	/**
