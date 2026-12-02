@@ -39,7 +39,7 @@ class AdminController extends OCSController {
 	 * @param int<1,9007199254740991> $limit The default download limit
 	 * @throws OCSBadRequestException The limit is less than 1
 	 */
-	#[ApiRoute(verb: 'PUT', url: '/api/v{version}/limit', requirements: ['version' => 1])]
+	#[ApiRoute(verb: 'PUT', url: '/api/v{version}/limit', requirements: ['version' => '1'])]
 	public function setDefaultLimit(int $limit): DataResponse {
 		if ($limit < 1) {
 			throw new OCSBadRequestException('Minimum limit is 1');
@@ -61,7 +61,7 @@ class AdminController extends OCSController {
 		return new DataResponse();
 	}
 
-	#[ApiRoute(verb: 'DELETE', url: '/api/v{version}/limit', requirements: ['version' => 1])]
+	#[ApiRoute(verb: 'DELETE', url: '/api/v{version}/limit', requirements: ['version' => '1'])]
 	public function removeDefaultLimit(): DataResponse {
 		$previousLimit = $this->configService->getDefaultLimit();
 		if ($previousLimit === null) {
@@ -89,7 +89,7 @@ class AdminController extends OCSController {
 	 * @param bool $enforced Whether the limit should be enforced
 	 * @throws OCSBadRequestException No default limit is configured
 	 */
-	#[ApiRoute(verb: 'PUT', url: '/api/v{version}/limit/enforced', requirements: ['version' => 1])]
+	#[ApiRoute(verb: 'PUT', url: '/api/v{version}/limit/enforced', requirements: ['version' => '1'])]
 	public function setLimitEnforced(bool $enforced): DataResponse {
 		if ($enforced === $this->configService->isLimitEnforced()) {
 			return new DataResponse();
