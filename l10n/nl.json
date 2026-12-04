@@ -1,9 +1,24 @@
 { "translations": {
     "Files download limit" : "Downloadlimiet bestanden",
     "File link share download limit" : "Bestand deel link download limiet",
+    "This app allows limiting the number of downloads for external link shares." : "Met deze app kun je het aantal downloads voor externe deellinks beperken.",
+    "The minimum limit is 1" : "De minimale limiet is 1",
+    "The maximum limit is {limit}" : "De maximale limiet is {limit}",
+    "Failed to set download limit" : "Kan downloadlimiet niet instellen",
+    "Failed to remove download limit" : "Kan downloadlimiet niet verwijderen",
     "Limit downloads" : "Beperk downloads",
-    "Set download limit" : "Stel downloadlimiet in",
+    "Set download limit" : "Downloadlimiet instellen",
+    "Setting a new limit will reset the download count" : "Een nieuwe limiet instellen zet het aantal downloads terug op nul",
     "_1 remaining download allowed_::_{count} remaining downloads allowed_" : ["1 resterende download toegestaan","{count} resterende downloads toegestaan"],
-    "Download limit" : "Downloadlimiet"
+    "Download limit" : "Downloadlimiet",
+    "Configure the default download limit for external shares." : "Stel de standaardlimiet voor downloads bij externe delingen in.",
+    "Default download limit for external shares" : "Standaardlimiet voor downloads bij externe delingen",
+    "Enforce the default download limit as maximum" : "Standaardlimiet als maximum verplichten",
+    "Set default download limit" : "Standaardlimiet voor downloads instellen",
+    "You have reached the maximum amount of downloads allowed" : "Je hebt het maximale aantal toegestane downloads bereikt",
+    "This share has a limited number of downloads. Are you sure you want to trigger a new download?" : "Deze deling heeft een beperkt aantal downloads. Weet je zeker dat je opnieuw wilt downloaden?",
+    "Failed to set default download limit" : "Kan standaardlimiet voor downloads niet instellen",
+    "Failed to remove default download limit" : "Kan standaardlimiet voor downloads niet verwijderen",
+    "Failed to change download limit enforcement" : "Kan het verplichten van de downloadlimiet niet wijzigen"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }
