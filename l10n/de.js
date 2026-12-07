@@ -18,7 +18,7 @@ OC.L10N.register(
     "Enforce the default download limit as maximum" : "Das Standard-Download-Limit als Maximum erzwingen",
     "Set default download limit" : "Standard-Downloadlimit festlegen",
     "You have reached the maximum amount of downloads allowed" : "Du hast die maximal zulässige Anzahl an Downloads erreicht",
-    "This share has a limited number of downloads. Are you sure you want to trigger a new download?" : "Diese Freigabe hat eine begrenzte Anzahl von Downloads. Möchtest du wirklich einen neuen Download starten?",
+    "This share has a limited number of downloads. Are you sure you want to trigger a new download?" : "Diese Freigabe hat eine begrenzte Anzahl von Downloads. Möchtest du einen neuen Download starten?",
     "Failed to set default download limit" : "Standard-Downloadlimit konnte nicht festgelegt werden",
     "Failed to remove default download limit" : "Das Entfernen des standardmäßigen Download-Limits ist fehlgeschlagen.",
     "Failed to change download limit enforcement" : "Die Erzwingung des Download-Limits konnte nicht geändert werden"
