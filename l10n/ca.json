@@ -1,11 +1,24 @@
 { "translations": {
     "Files download limit" : "Límit de baixades de fitxers",
     "File link share download limit" : "Límit de baixada compartida d'enllaç de fitxer",
+    "This app allows limiting the number of downloads for external link shares." : "Aquesta aplicació permet limitar el nombre de baixades de les comparticions per enllaç extern.",
+    "The minimum limit is 1" : "El límit mínim és 1",
+    "The maximum limit is {limit}" : "El límit màxim és {limit}",
+    "Failed to set download limit" : "No s'ha pogut establir el límit de baixades",
+    "Failed to remove download limit" : "No s'ha pogut eliminar el límit de baixades",
     "Limit downloads" : "Limita les baixades",
     "Set download limit" : "Estableix el límit de baixada",
+    "Setting a new limit will reset the download count" : "Si establiu un límit nou, es reinicialitzarà el recompte de baixades",
     "_1 remaining download allowed_::_{count} remaining downloads allowed_" : ["Es permet 1 baixada més","Es permeten {count} baixades més"],
     "Download limit" : "Límit de baixades",
+    "Configure the default download limit for external shares." : "Configureu el límit de baixades per defecte per a les comparticions externes.",
+    "Default download limit for external shares" : "Límit de baixades per defecte per a les comparticions externes",
+    "Enforce the default download limit as maximum" : "Imposa el límit de baixades per defecte com a màxim",
+    "Set default download limit" : "Estableix el límit de baixades per defecte",
     "You have reached the maximum amount of downloads allowed" : "Heu assolit la quantitat màxima de baixades permeses",
-    "This share has a limited number of downloads. Are you sure you want to trigger a new download?" : "Aquesta compartició té un nombre limitat de baixades. Esteu segur que voleu activar una baixada nova?"
+    "This share has a limited number of downloads. Are you sure you want to trigger a new download?" : "Aquesta compartició té un nombre limitat de baixades. Esteu segur que voleu activar una baixada nova?",
+    "Failed to set default download limit" : "No s'ha pogut establir el límit de baixades per defecte",
+    "Failed to remove default download limit" : "No s'ha pogut eliminar el límit de baixades per defecte",
+    "Failed to change download limit enforcement" : "No s'ha pogut canviar l'obligatorietat del límit de baixades"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }
