@@ -3,6 +3,7 @@
     "File link share download limit" : "حد أقصى لروابط المشاركة لتنزيل الملفات",
     "This app allows limiting the number of downloads for external link shares." : "يسمح هذا التطبيق بتفييذ عدد التنزيلات لمشاركات الروابط الخارجية.",
     "The minimum limit is 1" : "الحد الأدنى هو 1",
+    "The maximum limit is {limit}" : "الحد الأقصى هو {limit}",
     "Failed to set download limit" : "تعذّر تعيين حد للتنزيل",
     "Failed to remove download limit" : "تعذّرت إزالة حد التنزيل",
     "Limit downloads" : "تقييد التنزيلات",
