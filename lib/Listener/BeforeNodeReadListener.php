@@ -20,6 +20,7 @@ use OCP\Files\NotFoundException;
 use OCP\Files\Storage\ISharedStorage;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use OCP\IMemcache;
 use OCP\IRequest;
 use OCP\ISession;
 use OCP\Share\IShare;
@@ -28,6 +29,9 @@ use OCP\Share\IShare;
  * @template-implements IEventListener<BeforeNodeReadEvent|BeforeZipCreatedEvent|Event>
  */
 class BeforeNodeReadListener implements IEventListener {
+	/** How many times its size range requests may read of a file after a counted download */
+	private const int RANGE_ALLOWANCE = 5;
+
 	private ICache $cache;
 	public function __construct(
 		private LimitService $limitService,
@@ -111,14 +115,47 @@ class BeforeNodeReadListener implements IEventListener {
 			return;
 		}
 
-		/* Avoid publishing several activities for one video playing */
-		$cacheKey = $node->getId() . $node->getPath() . $this->session->getId();
-		if (($this->request->getHeader('range') !== '') && ($this->cache->get($cacheKey) === 'true')) {
-			/* This is a range request and an activity for the same file was published in the same session */
-			return;
+		/*
+		 * Count one video playing as one download: after a counted download, range requests of the same session
+		 * may read the same version of the file through the same share up to RANGE_ALLOWANCE times its size.
+		 */
+		$size = max(1, (int)$node->getSize());
+		// The etag is kept when a file is written again within the same second, the size tells such versions apart
+		$cacheKey = $share->getFullId() . '/' . $node->getId() . '/' . $node->getEtag() . '/' . $size . '/' . $this->session->getId();
+		if ($this->request->getHeader('range') !== '' && $this->cache instanceof IMemcache) {
+			$left = $this->cache->dec($cacheKey, $this->getRequestedBytes($node, $size));
+			// Memcached does not decrement below 0, so a used up budget reads as 0
+			if (is_int($left) && $left > 0) {
+				return;
+			}
 		}
-		$this->cache->set($cacheKey, 'true', 3600);
 
 		$this->limitService->countDownload($share);
+		$this->cache->set($cacheKey, self::RANGE_ALLOWANCE * $size, 3600);
+	}
+
+	/**
+	 * The number of bytes sent for a range request, following the rules of Sabre's CorePlugin
+	 */
+	private function getRequestedBytes(File $node, int $size): int {
+		$ifRange = $this->request->getHeader('if-range');
+		if ($ifRange !== '' && $ifRange !== '"' . $node->getEtag() . '"') {
+			// The range is ignored unless If-Range matches the current version
+			return $size;
+		}
+
+		if (!preg_match('/^bytes=([0-9]*)-([0-9]*)$/i', $this->request->getHeader('range'), $matches)) {
+			return $size;
+		}
+
+		[, $start, $end] = $matches;
+		if ($start === '') {
+			// Suffix range: the last bytes of the file
+			return ($end === '' || (int)$end === 0) ? $size : min((int)$end, $size);
+		}
+
+		// An end of 0 is read as the end of the file
+		$end = (int)$end === 0 ? $size - 1 : min((int)$end, $size - 1);
+		return max(1, $end - (int)$start + 1);
 	}
 }
