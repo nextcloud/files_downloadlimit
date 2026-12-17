@@ -70,12 +70,12 @@ class ApiController extends OCSController {
 		$previousLimit = null;
 		$previousDownloads = null;
 		try {
-			$shareLimit = $this->mapper->get($token);
+			$shareLimit = $this->mapper->get($share->getFullId());
 			$previousLimit = $shareLimit->getLimit();
 			$previousDownloads = $shareLimit->getDownloads();
 		} catch (DoesNotExistException $e) {
 			$shareLimit = new Limit();
-			$shareLimit->setId($token);
+			$shareLimit->setId($share->getFullId());
 			$insert = true;
 		}
 
@@ -118,7 +118,7 @@ class ApiController extends OCSController {
 		}
 
 		try {
-			$shareLimit = $this->mapper->get($token);
+			$shareLimit = $this->mapper->get($share->getFullId());
 			$this->mapper->delete($shareLimit);
 		} catch (DoesNotExistException $e) {
 			// Ignore if does not exists
@@ -143,10 +143,10 @@ class ApiController extends OCSController {
 	 */
 	#[NoAdminRequired]
 	public function getDownloadLimit(string $token): DataResponse {
-		$this->validateToken($token);
+		$share = $this->validateToken($token);
 
 		try {
-			$shareLimit = $this->mapper->get($token);
+			$shareLimit = $this->mapper->get($share->getFullId());
 		} catch (DoesNotExistException $e) {
 			return new DataResponse([
 				'limit' => null,

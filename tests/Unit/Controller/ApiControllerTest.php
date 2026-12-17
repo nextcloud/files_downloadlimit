@@ -74,6 +74,7 @@ class ApiControllerTest extends TestCase {
 
 		$share = $this->createStub(IShare::class);
 		$share->method('getId')->willReturn('42');
+		$share->method('getFullId')->willReturn('ocinternal:42');
 		$share->method('getSharedBy')->willReturn($sharedBy);
 		$share->method('getShareType')->willReturn(IShare::TYPE_LINK);
 		$share->method('getNodeType')->willReturn('file');
@@ -82,7 +83,7 @@ class ApiControllerTest extends TestCase {
 
 	private function existingLimit(int $limit, int $downloads): Limit {
 		$shareLimit = new Limit();
-		$shareLimit->setId('token');
+		$shareLimit->setId('ocinternal:42');
 		$shareLimit->setLimit($limit);
 		$shareLimit->setDownloads($downloads);
 		return $shareLimit;
@@ -97,10 +98,31 @@ class ApiControllerTest extends TestCase {
 		$this->assertTrue(AuditLogHelper::hasOperation($event, $operation));
 	}
 
+	public function testGetDownloadLimit(): void {
+		$this->mockShare();
+		$this->mapper->expects($this->once())->method('get')->with('ocinternal:42')->willReturn($this->existingLimit(3, 2));
+
+		$response = $this->controller->getDownloadLimit('token');
+
+		$this->assertSame(['limit' => 3, 'count' => 2], $response->getData());
+	}
+
+	public function testGetDownloadLimitWithoutLimit(): void {
+		$this->mockShare();
+		$this->mapper->expects($this->once())->method('get')->with('ocinternal:42')->willThrowException(new DoesNotExistException(''));
+
+		$response = $this->controller->getDownloadLimit('token');
+
+		$this->assertSame(['limit' => null, 'count' => null], $response->getData());
+	}
+
 	public function testSetDownloadLimitNew(): void {
 		$this->mockShare();
-		$this->mapper->method('get')->willThrowException(new DoesNotExistException(''));
-		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
+		$this->mapper->expects($this->once())->method('get')->with('ocinternal:42')->willThrowException(new DoesNotExistException(''));
+		$this->mapper->expects($this->once())
+			->method('insert')
+			->with($this->callback(fn (Limit $limit): bool => $limit->getId() === 'ocinternal:42' && $limit->getLimit() === 5))
+			->willReturnArgument(0);
 		$this->mapper->expects($this->never())->method('update');
 
 		$this->controller->setDownloadLimit('token', 5);
@@ -119,7 +141,7 @@ class ApiControllerTest extends TestCase {
 
 	public function testSetDownloadLimitExisting(): void {
 		$this->mockShare();
-		$this->mapper->method('get')->willReturn($this->existingLimit(3, 2));
+		$this->mapper->expects($this->once())->method('get')->with('ocinternal:42')->willReturn($this->existingLimit(3, 2));
 		$this->mapper->expects($this->never())->method('insert');
 		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
 
@@ -168,7 +190,7 @@ class ApiControllerTest extends TestCase {
 	public function testRemoveDownloadLimit(): void {
 		$this->mockShare();
 		$shareLimit = $this->existingLimit(3, 1);
-		$this->mapper->method('get')->willReturn($shareLimit);
+		$this->mapper->expects($this->once())->method('get')->with('ocinternal:42')->willReturn($shareLimit);
 		$this->mapper->expects($this->once())->method('delete')->with($shareLimit)->willReturnArgument(0);
 
 		$this->controller->removeDownloadLimit('token');
@@ -186,7 +208,7 @@ class ApiControllerTest extends TestCase {
 
 	public function testRemoveDownloadLimitWithoutLimit(): void {
 		$this->mockShare();
-		$this->mapper->method('get')->willThrowException(new DoesNotExistException(''));
+		$this->mapper->expects($this->once())->method('get')->with('ocinternal:42')->willThrowException(new DoesNotExistException(''));
 		$this->mapper->expects($this->never())->method('delete');
 
 		$this->controller->removeDownloadLimit('token');
@@ -210,7 +232,7 @@ class ApiControllerTest extends TestCase {
 	public function testSetDownloadLimitEnforcedMaximum(): void {
 		$this->mockShare();
 		$this->configService->method('getMaximumLimit')->willReturn(5);
-		$this->mapper->method('get')->willReturn($this->existingLimit(3, 2));
+		$this->mapper->expects($this->once())->method('get')->with('ocinternal:42')->willReturn($this->existingLimit(3, 2));
 		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
 
 		$this->controller->setDownloadLimit('token', 5);

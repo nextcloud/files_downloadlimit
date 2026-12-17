@@ -31,8 +31,13 @@ class BeforeTemplateRenderedListener implements IEventListener {
 			return;
 		}
 
+		// The authentication page is shown before the password of the share was checked
+		if ($event->getScope() === BeforeTemplateRenderedEvent::SCOPE_PUBLIC_SHARE_AUTH) {
+			return;
+		}
+
 		try {
-			$shareLimit = $this->limitMapper->get($event->getShare()->getToken());
+			$shareLimit = $this->limitMapper->get($event->getShare()->getFullId());
 		} catch (\Throwable $e) {
 			// No limits are set, ignoring...
 			return;

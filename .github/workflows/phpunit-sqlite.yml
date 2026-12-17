@@ -101,11 +101,11 @@ jobs:
         with:
           php-version: ${{ matrix.php-versions }}
           # https://docs.nextcloud.com/server/stable/admin_manual/installation/source_installation.html#prerequisites-for-manual-installation
-          extensions: bz2, ctype, curl, dom, fileinfo, gd, iconv, intl, json, libxml, mbstring, openssl, pcntl, posix, session, simplexml, xmlreader, xmlwriter, zip, zlib, sqlite, pdo_sqlite
+          extensions: bz2, ctype, curl, dom, fileinfo, gd, iconv, intl, json, libxml, mbstring, openssl, pcntl, posix, session, simplexml, xmlreader, xmlwriter, zip, zlib, sqlite, pdo_sqlite, apcu
           coverage: none
           ini-file: development
           # Temporary workaround for missing pcntl_* in PHP 8.3
-          ini-values: disable_functions=
+          ini-values: disable_functions=, apc.enable_cli=1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -158,7 +158,10 @@ jobs:
       - name: Run Nextcloud
         # Only run if phpunit integration config file exists
         if: steps.check_integration.outcome == 'success'
-        run: php -S localhost:8080 &
+        # Range requests are only told apart with a memory cache and parallel downloads need more than one worker
+        run: |
+          ./occ config:system:set memcache.local --value='\OC\Memcache\APCu'
+          PHP_CLI_SERVER_WORKERS=2 php -S localhost:8080 &
 
       - name: PHPUnit integration
         # Only run if phpunit integration config file exists
