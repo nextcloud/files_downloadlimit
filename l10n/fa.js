@@ -5,6 +5,7 @@ OC.L10N.register(
     "File link share download limit" : "محدودیت تعداد دانلود از طریق اشتراک‌گذاری لینک فایل",
     "This app allows limiting the number of downloads for external link shares." : "این برنامه امکان محدود کردن تعداد دانلود برای اشتراک‌گذاری لینک‌های خارجی را فراهم می‌کند.",
     "The minimum limit is 1" : "حداقل محدودیت ۱ است",
+    "The maximum limit is {limit}" : "حداکثر محدودیت {limit} است",
     "Failed to set download limit" : "تنظیم محدودیت دانلود انجام نشد",
     "Failed to remove download limit" : "حذف محدودیت دانلود انجام نشد",
     "Limit downloads" : "محدود کردن دانلودها",
@@ -14,10 +15,12 @@ OC.L10N.register(
     "Download limit" : "محدودیت دانلود",
     "Configure the default download limit for external shares." : "محدودیت پیش‌فرض دانلود را برای اشتراک‌گذاری‌های خارجی پیکربندی کنید.",
     "Default download limit for external shares" : "محدودیت پیش‌فرض دانلود برای اشتراک‌گذاری‌های خارجی",
+    "Enforce the default download limit as maximum" : "اعمال محدودیت پیش‌فرض دانلود به عنوان حداکثر",
     "Set default download limit" : "تنظیم محدودیت پیش‌فرض دانلود",
     "You have reached the maximum amount of downloads allowed" : "به حداکثر تعداد دانلود مجاز رسیده‌اید",
     "This share has a limited number of downloads. Are you sure you want to trigger a new download?" : "این اشتراک‌گذاری تعداد دانلود محدودی دارد. آیا مطمئن هستید که می‌خواهید یک دانلود جدید را شروع کنید؟",
     "Failed to set default download limit" : "تنظیم محدودیت پیش‌فرض دانلود انجام نشد",
-    "Failed to remove default download limit" : "حذف محدودیت پیش‌فرض دانلود انجام نشد"
+    "Failed to remove default download limit" : "حذف محدودیت پیش‌فرض دانلود انجام نشد",
+    "Failed to change download limit enforcement" : "تغییر اعمال محدودیت دانلود انجام نشد"
 },
 "nplurals=2; plural=(n > 1);");
