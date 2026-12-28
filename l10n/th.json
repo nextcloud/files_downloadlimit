@@ -1,5 +1,24 @@
 { "translations": {
-    "Set download limit" : "ตั้งค่าจำกัดจำนวนดาวน์โหลด",
-    "Download limit" : "จำกัดจำนวนดาวน์โหลด"
+    "Files download limit" : "จำกัดการดาวน์โหลดไฟล์",
+    "File link share download limit" : "จำกัดจำนวนการดาวน์โหลดจากลิงก์แชร์ไฟล์",
+    "This app allows limiting the number of downloads for external link shares." : "แอปนี้ช่วยจำกัดจำนวนการดาวน์โหลดของการแชร์ลิงก์ภายนอก",
+    "The minimum limit is 1" : "ขีดจำกัดต่ำสุดคือ 1",
+    "The maximum limit is {limit}" : "ขีดจำกัดสูงสุดคือ {limit}",
+    "Failed to set download limit" : "กำหนดขีดจำกัดการดาวน์โหลดไม่สำเร็จ",
+    "Failed to remove download limit" : "นำขีดจำกัดการดาวน์โหลดออกไม่สำเร็จ",
+    "Limit downloads" : "จำกัดการดาวน์โหลด",
+    "Set download limit" : "กำหนดขีดจำกัดการดาวน์โหลด",
+    "Setting a new limit will reset the download count" : "การกำหนดขีดจำกัดใหม่จะรีเซ็ตจำนวนการดาวน์โหลด",
+    "_1 remaining download allowed_::_{count} remaining downloads allowed_" : ["ดาวน์โหลดได้อีก {count} ครั้ง"],
+    "Download limit" : "ขีดจำกัดการดาวน์โหลด",
+    "Configure the default download limit for external shares." : "กำหนดค่าขีดจำกัดการดาวน์โหลดเริ่มต้นสำหรับการแชร์ภายนอก",
+    "Default download limit for external shares" : "ขีดจำกัดการดาวน์โหลดเริ่มต้นสำหรับการแชร์ภายนอก",
+    "Enforce the default download limit as maximum" : "บังคับใช้ขีดจำกัดการดาวน์โหลดเริ่มต้นเป็นค่าสูงสุด",
+    "Set default download limit" : "กำหนดขีดจำกัดการดาวน์โหลดเริ่มต้น",
+    "You have reached the maximum amount of downloads allowed" : "คุณดาวน์โหลดครบจำนวนสูงสุดที่อนุญาตแล้ว",
+    "This share has a limited number of downloads. Are you sure you want to trigger a new download?" : "การแชร์นี้จำกัดจำนวนการดาวน์โหลด คุณแน่ใจหรือไม่ว่าต้องการดาวน์โหลดอีกครั้ง",
+    "Failed to set default download limit" : "กำหนดขีดจำกัดการดาวน์โหลดเริ่มต้นไม่สำเร็จ",
+    "Failed to remove default download limit" : "นำขีดจำกัดการดาวน์โหลดเริ่มต้นออกไม่สำเร็จ",
+    "Failed to change download limit enforcement" : "เปลี่ยนการบังคับใช้ขีดจำกัดการดาวน์โหลดไม่สำเร็จ"
 },"pluralForm" :"nplurals=1; plural=0;"
 }
