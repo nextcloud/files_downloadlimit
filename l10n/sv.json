@@ -1,7 +1,7 @@
 { "translations": {
     "Files download limit" : "Hämtningsgräns för filer",
     "File link share download limit" : "Hämtningsgräns för delade fillänkar",
-    "This app allows limiting the number of downloads for external link shares." : "Med den här appen kan antalet hämtningar från externa länkdelningar begränsas.",
+    "This app allows limiting the number of downloads for external link shares." : "Med den här appen kan du begränsa antalet hämtningar via externa delningslänkar.",
     "The minimum limit is 1" : "Minimigränsen är 1",
     "The maximum limit is {limit}" : "Den högsta gränsen är {limit}",
     "Failed to set download limit" : "Det gick inte att ange hämtningsgränsen",
