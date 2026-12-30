@@ -4,7 +4,7 @@ OC.L10N.register(
     "Files download limit" : "Hämtningsgräns för filer",
     "File link share download limit" : "Hämtningsgräns för delade fillänkar",
     "This app allows limiting the number of downloads for external link shares." : "Med den här appen kan du begränsa antalet hämtningar via externa delningslänkar.",
-    "The minimum limit is 1" : "Minimigränsen är 1",
+    "The minimum limit is 1" : "Den lägsta gränsen är 1",
     "The maximum limit is {limit}" : "Den högsta gränsen är {limit}",
     "Failed to set download limit" : "Det gick inte att ange hämtningsgränsen",
     "Failed to remove download limit" : "Det gick inte att ta bort hämtningsgränsen",
@@ -18,7 +18,7 @@ OC.L10N.register(
     "Enforce the default download limit as maximum" : "Använd standardgränsen som högsta tillåtna antal hämtningar",
     "Set default download limit" : "Ange standardgräns för hämtningar",
     "You have reached the maximum amount of downloads allowed" : "Du har nått det högsta tillåtna antalet hämtningar",
-    "This share has a limited number of downloads. Are you sure you want to trigger a new download?" : "Den här delningen har ett begränsat antal hämtningar. Vill du starta en ny hämtning?",
+    "This share has a limited number of downloads. Are you sure you want to trigger a new download?" : "Antalet hämtningar av den här delningen är begränsat. Vill du starta en ny hämtning?",
     "Failed to set default download limit" : "Det gick inte att ange standardgränsen för hämtningar",
     "Failed to remove default download limit" : "Det gick inte att ta bort standardgränsen för hämtningar",
     "Failed to change download limit enforcement" : "Det gick inte att ändra hur hämtningsgränsen tillämpas"
