@@ -15,6 +15,8 @@ use OCA\Files_DownloadLimit\Db\Limit;
 use OCA\Files_DownloadLimit\Db\LimitMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Files\StorageNotAvailableException;
+use OCP\Share\Exceptions\ShareNotFound;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
 use Psr\Log\LoggerInterface;
@@ -45,13 +47,13 @@ class LimitService {
 			return;
 		}
 
-		// A custom token can be reused from a deleted share whose limit is still stored
+		// A limit can be left behind by a deleted share whose id is reused
 		$insert = false;
 		try {
-			$shareLimit = $this->mapper->get($token);
+			$shareLimit = $this->mapper->get($share->getFullId());
 		} catch (DoesNotExistException) {
 			$shareLimit = new Limit();
-			$shareLimit->setId($token);
+			$shareLimit->setId($share->getFullId());
 			$insert = true;
 		}
 
@@ -66,43 +68,47 @@ class LimitService {
 
 	/**
 	 * Count a download of the share and delete the share once its download limit is reached
+	 *
+	 * @throws StorageNotAvailableException The share was deleted or its download limit was used up by other downloads.
+	 *                                      It is a HintException, so it refuses the read from a read hook, and DAV answers 503 as for a deleted share.
 	 */
 	public function countDownload(IShare $share): void {
-		$token = $share->getToken();
-		if ($token === null) {
+		try {
+			$this->mapper->get($share->getFullId());
+		} catch (DoesNotExistException) {
+			// The download that uses up the limit deletes the share before the limit
+			try {
+				$this->manager->getShareById($share->getFullId(), onlyValid: false);
+			} catch (ShareNotFound $e) {
+				throw new StorageNotAvailableException('The share was deleted', previous: $e);
+			}
 			return;
 		}
-		// Make sure we have a valid limit
+
+		if (!$this->mapper->countDownload($share->getFullId())) {
+			throw new StorageNotAvailableException('The download limit of the share is used up');
+		}
+
 		try {
-			$shareLimit = $this->mapper->get($token);
+			$shareLimit = $this->mapper->get($share->getFullId());
 			$limit = $shareLimit->getLimit();
-
-			// Increment this download event
-			$downloads = $shareLimit->getDownloads() + 1;
-
-			// If we reached the maximum allowed download count
-			if ($downloads >= $limit) {
-				// Delete share
-				$this->manager->deleteShare($share);
-				$this->eventDispatcher->dispatchTyped(AuditEventFactory::create(
-					Operation::ShareLimitReached,
-					'The share with ID "%s" by "%s" has been deleted because its download limit of %s was reached',
-					[
-						'shareId' => $share->getId(),
-						'sharedBy' => $share->getSharedBy(),
-						'limit' => $limit,
-					],
-				));
-				// Delete limit
-				$this->mapper->delete($shareLimit);
+			if ($shareLimit->getDownloads() < $limit) {
 				return;
 			}
 
-			// Else, we just update the current download count
-			$shareLimit->setDownloads($downloads);
-			$this->mapper->update($shareLimit);
-		} catch (DoesNotExistException $e) {
-			// No limit is set, ignore
+			$this->manager->deleteShare($share);
+			$this->eventDispatcher->dispatchTyped(AuditEventFactory::create(
+				Operation::ShareLimitReached,
+				'The share with ID "%s" by "%s" has been deleted because its download limit of %s was reached',
+				[
+					'shareId' => $share->getId(),
+					'sharedBy' => $share->getSharedBy(),
+					'limit' => $limit,
+				],
+			));
+			$this->mapper->delete($shareLimit);
+		} catch (DoesNotExistException) {
+			// A parallel download reached the limit and deleted it already
 		} catch (\Exception $e) {
 			$this->logger->error('Error while handling share link accessed event: ' . $e->getMessage());
 		}

@@ -16,22 +16,18 @@ use Sabre\Xml\XmlSerializable;
 class LimitList implements XmlSerializable {
 	public const NS_NEXTCLOUD = 'http://nextcloud.org/ns';
 
-	/** @var Limit[] */
-	private $limits;
-
 	/**
-	 * @param Limit[] $limits
+	 * @param list<array{token: string, limit: Limit}> $limits The limits with the tokens of their shares
 	 */
 	public function __construct(
-		array $limits,
+		private array $limits,
 	) {
-		$this->limits = $limits;
 	}
 
 	public function xmlSerialize(Writer $writer): void {
-		foreach ($this->limits as $limit) {
+		foreach ($this->limits as ['token' => $token, 'limit' => $limit]) {
 			$writer->startElement('{' . static::NS_NEXTCLOUD . '}share-download-limit');
-			$writer->writeElement('{' . static::NS_NEXTCLOUD . '}token', $limit->getId());
+			$writer->writeElement('{' . static::NS_NEXTCLOUD . '}token', $token);
 			$writer->writeElement('{' . static::NS_NEXTCLOUD . '}limit', $limit->getLimit());
 			$writer->writeElement('{' . static::NS_NEXTCLOUD . '}count', $limit->getDownloads());
 			$writer->endElement();

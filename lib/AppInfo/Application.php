@@ -18,6 +18,7 @@ use OCA\Files_DownloadLimit\Listener\BeforeTemplateRenderedListener;
 use OCA\Files_DownloadLimit\Listener\LoadSidebarListener;
 use OCA\Files_DownloadLimit\Listener\SabrePluginAddListener;
 use OCA\Files_DownloadLimit\Listener\ShareCreatedListener;
+use OCA\Files_DownloadLimit\Listener\ShareDeletedListener;
 use OCA\Files_Sharing\Event\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -26,6 +27,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\BeforeSabrePubliclyLoadedEvent;
 use OCP\Files\Events\Node\BeforeNodeReadEvent;
 use OCP\Share\Events\ShareCreatedEvent;
+use OCP\Share\Events\ShareDeletedEvent;
 
 class Application extends App implements IBootstrap {
 	public const APP_ID = 'files_downloadlimit';
@@ -43,6 +45,7 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(LoadSidebar::class, LoadSidebarListener::class);
 		$context->registerEventListener(BeforeNodeReadEvent::class, BeforeNodeReadListener::class);
 		$context->registerEventListener(ShareCreatedEvent::class, ShareCreatedListener::class);
+		$context->registerEventListener(ShareDeletedEvent::class, ShareDeletedListener::class);
 
 		$context->registerCapability(Capabilities::class);
 	}

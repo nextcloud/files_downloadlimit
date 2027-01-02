@@ -74,13 +74,8 @@ class DirectDownloadPlugin extends ServerPlugin {
 			return false;
 		}
 
-		$token = $share->getToken();
-		if ($token === null) {
-			return false;
-		}
-
 		try {
-			$this->limitMapper->get($token);
+			$this->limitMapper->get($share->getFullId());
 			return true;
 		} catch (DoesNotExistException) {
 			return false;
